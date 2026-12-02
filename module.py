@@ -134,6 +134,7 @@ class Module(module.ModuleModel):  # pylint: disable=R0902
         # Stack dump: wired here, not via @web.init(), since it needs event_node started
         self.event_node.subscribe("task_dump_request", self.stack_dump_event_request)
         self.event_node.subscribe("task_dump_reply", self.stack_dump_event_reply)
+        self.event_node.subscribe("task_memory_report", self.task_memory_event_report)
         # RpcNode
         self.rpc_node = arbiter.RpcNode(
             self.event_node,
@@ -215,6 +216,7 @@ class Module(module.ModuleModel):  # pylint: disable=R0902
         )
         self.rpc_node.stop()
         # Stack dump
+        self.event_node.unsubscribe("task_memory_report", self.task_memory_event_report)
         self.event_node.unsubscribe("task_dump_reply", self.stack_dump_event_reply)
         self.event_node.unsubscribe("task_dump_request", self.stack_dump_event_request)
         # EventNode
